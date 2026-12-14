@@ -1,0 +1,934 @@
+<file_write path="electrostatics.html">
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>⚡ Электростатика — Интерактивный тест</title>
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+font-family: 'Segoe UI', Tahoma, sans-serif;
+background: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%);
+min-height: 100vh;
+color: #fff;
+overflow-x: hidden;
+position: relative;
+}
+body::before {
+content: '';
+position: fixed;
+top: 0; left: 0; right: 0; bottom: 0;
+background-image:
+radial-gradient(circle at 20% 30%, rgba(102, 126, 234, 0.3) 0%, transparent 50%),
+radial-gradient(circle at 80% 70%, rgba(118, 75, 162, 0.3) 0%, transparent 50%),
+radial-gradient(circle at 50% 50%, rgba(236, 72, 153, 0.15) 0%, transparent 50%);
+animation: bgMove 15s ease-in-out infinite;
+z-index: 0;
+pointer-events: none;
+}
+@keyframes bgMove {
+0%, 100% { transform: scale(1) rotate(0deg); }
+50% { transform: scale(1.1) rotate(5deg); }
+}
+.screen {
+display: none;
+position: relative;
+z-index: 1;
+min-height: 100vh;
+padding: 30px 20px;
+animation: fadeIn 0.6s ease;
+}
+.screen.active { display: block; }
+@keyframes fadeIn {
+from { opacity: 0; transform: translateY(20px); }
+to { opacity: 1; transform: translateY(0); }
+}
+/* ===== ЭКРАН 1: QR-КОД ===== */
+.qr-container {
+max-width: 500px;
+margin: 0 auto;
+text-align: center;
+padding-top: 30px;
+}
+.logo {
+font-size: 80px;
+margin-bottom: 10px;
+animation: pulse 2s ease-in-out infinite;
+filter: drop-shadow(0 0 20px rgba(102, 126, 234, 0.8));
+}
+@keyframes pulse {
+0%, 100% { transform: scale(1); }
+50% { transform: scale(1.1); }
+}
+.title-main {
+font-size: 42px;
+font-weight: 800;
+background: linear-gradient(135deg, #667eea 0%, #ec4899 50%, #f59e0b 100%);
+-webkit-background-clip: text;
+-webkit-text-fill-color: transparent;
+background-clip: text;
+margin-bottom: 10px;
+letter-spacing: 1px;
+}
+.subtitle-main {
+font-size: 18px;
+color: #a5b4fc;
+margin-bottom: 40px;
+font-weight: 300;
+}
+.qr-card {
+background: rgba(255, 255, 255, 0.1);
+backdrop-filter: blur(20px);
+-webkit-backdrop-filter: blur(20px);
+border: 1px solid rgba(255, 255, 255, 0.2);
+border-radius: 24px;
+padding: 40px 30px;
+box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+margin-bottom: 30px;
+}
+.qr-card h2 {
+font-size: 22px;
+margin-bottom: 8px;
+color: #fff;
+}
+.qr-card p {
+color: #cbd5e1;
+margin-bottom: 25px;
+font-size: 15px;
+}
+#qrcode {
+display: inline-block;
+padding: 20px;
+background: white;
+border-radius: 16px;
+box-shadow: 0 0 40px rgba(102, 126, 234, 0.5);
+}
+.qr-hint {
+margin-top: 20px;
+color: #94a3b8;
+font-size: 14px;
+}
+.btn-start {
+background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+color: white;
+border: none;
+padding: 18px 50px;
+border-radius: 50px;
+font-size: 18px;
+font-weight: 600;
+cursor: pointer;
+width: 100%;
+max-width: 300px;
+transition: all 0.3s;
+box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+letter-spacing: 1px;
+}
+.btn-start:hover {
+transform: translateY(-3px);
+box-shadow: 0 15px 40px rgba(102, 126, 234, 0.6);
+}
+.btn-start:active { transform: translateY(0); }
+/* ===== ЭКРАН 2: ВВОД ИМЕНИ ===== */
+.name-container {
+max-width: 500px;
+margin: 80px auto 0;
+text-align: center;
+}
+.name-card {
+background: rgba(255, 255, 255, 0.1);
+backdrop-filter: blur(20px);
+-webkit-backdrop-filter: blur(20px);
+border: 1px solid rgba(255, 255, 255, 0.2);
+border-radius: 24px;
+padding: 50px 40px;
+box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+}
+.name-card h2 {
+font-size: 32px;
+margin-bottom: 10px;
+background: linear-gradient(135deg, #667eea, #ec4899);
+-webkit-background-clip: text;
+-webkit-text-fill-color: transparent;
+background-clip: text;
+}
+.name-card p {
+color: #cbd5e1;
+margin-bottom: 30px;
+}
+.input-name {
+width: 100%;
+padding: 16px 20px;
+background: rgba(255, 255, 255, 0.1);
+border: 2px solid rgba(255, 255, 255, 0.2);
+border-radius: 12px;
+color: white;
+font-size: 17px;
+margin-bottom: 20px;
+transition: all 0.3s;
+}
+.input-name:focus {
+outline: none;
+border-color: #667eea;
+background: rgba(255, 255, 255, 0.15);
+box-shadow: 0 0 20px rgba(102, 126, 234, 0.3);
+}
+.input-name::placeholder { color: rgba(255, 255, 255, 0.5); }
+/* ===== ЭКРАН 3: ТЕСТ (двухколоночный) ===== */
+.quiz-layout {
+display: grid;
+grid-template-columns: 1fr 380px;
+gap: 25px;
+max-width: 1400px;
+margin: 0 auto;
+}
+@media (max-width: 968px) {
+.quiz-layout {
+grid-template-columns: 1fr;
+}
+}
+.quiz-header {
+grid-column: 1 / -1;
+background: rgba(255, 255, 255, 0.08);
+backdrop-filter: blur(20px);
+border: 1px solid rgba(255, 255, 255, 0.15);
+border-radius: 20px;
+padding: 20px 30px;
+display: flex;
+justify-content: space-between;
+align-items: center;
+flex-wrap: wrap;
+gap: 15px;
+}
+.student-info {
+display: flex;
+align-items: center;
+gap: 15px;
+}
+.avatar {
+width: 50px;
+height: 50px;
+border-radius: 50%;
+background: linear-gradient(135deg, #667eea, #ec4899);
+display: flex;
+align-items: center;
+justify-content: center;
+font-size: 22px;
+font-weight: 700;
+box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+}
+.student-name-display {
+font-size: 18px;
+font-weight: 600;
+}
+.student-role {
+font-size: 13px;
+color: #94a3b8;
+}
+.progress-info {
+text-align: right;
+}
+.progress-label {
+font-size: 13px;
+color: #94a3b8;
+margin-bottom: 5px;
+}
+.progress-bar {
+width: 200px;
+height: 8px;
+background: rgba(255, 255, 255, 0.1);
+border-radius: 10px;
+overflow: hidden;
+}
+.progress-fill {
+height: 100%;
+background: linear-gradient(90deg, #667eea, #ec4899);
+transition: width 0.5s ease;
+border-radius: 10px;
+box-shadow: 0 0 10px rgba(236, 72, 153, 0.5);
+}
+/* Левая колонка — задание */
+.question-card {
+background: rgba(255, 255, 255, 0.08);
+backdrop-filter: blur(20px);
+border: 1px solid rgba(255, 255, 255, 0.15);
+border-radius: 24px;
+padding: 35px;
+box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+}
+.question-number {
+display: inline-block;
+background: linear-gradient(135deg, #667eea, #764ba2);
+padding: 6px 16px;
+border-radius: 20px;
+font-size: 13px;
+font-weight: 600;
+margin-bottom: 20px;
+letter-spacing: 1px;
+}
+.question-text {
+font-size: 20px;
+line-height: 1.6;
+margin-bottom: 30px;
+color: #f1f5f9;
+font-weight: 500;
+}
+.options {
+display: flex;
+flex-direction: column;
+gap: 12px;
+}
+.option {
+padding: 16px 20px;
+background: rgba(255, 255, 255, 0.05);
+border: 2px solid rgba(255, 255, 255, 0.1);
+border-radius: 14px;
+cursor: pointer;
+transition: all 0.3s;
+font-size: 16px;
+display: flex;
+align-items: center;
+gap: 15px;
+}
+.option:hover {
+background: rgba(102, 126, 234, 0.15);
+border-color: rgba(102, 126, 234, 0.5);
+transform: translateX(5px);
+}
+.option.selected {
+background: linear-gradient(135deg, rgba(102, 126, 234, 0.3), rgba(236, 72, 153, 0.2));
+border-color: #667eea;
+box-shadow: 0 5px 20px rgba(102, 126, 234, 0.3);
+}
+.option-letter {
+width: 32px;
+height: 32px;
+border-radius: 50%;
+background: rgba(255, 255, 255, 0.1);
+display: flex;
+align-items: center;
+justify-content: center;
+font-weight: 700;
+font-size: 14px;
+flex-shrink: 0;
+transition: all 0.3s;
+}
+.option.selected .option-letter {
+background: linear-gradient(135deg, #667eea, #ec4899);
+color: white;
+}
+.nav-buttons {
+display: flex;
+gap: 12px;
+margin-top: 30px;
+}
+.btn-nav {
+flex: 1;
+padding: 14px;
+border: none;
+border-radius: 12px;
+font-size: 15px;
+font-weight: 600;
+cursor: pointer;
+transition: all 0.3s;
+letter-spacing: 0.5px;
+}
+.btn-prev {
+background: rgba(255, 255, 255, 0.1);
+color: white;
+border: 1px solid rgba(255, 255, 255, 0.2);
+}
+.btn-prev:hover {
+background: rgba(255, 255, 255, 0.15);
+}
+.btn-next {
+background: linear-gradient(135deg, #667eea, #764ba2);
+color: white;
+box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+}
+.btn-next:hover {
+transform: translateY(-2px);
+box-shadow: 0 10px 30px rgba(102, 126, 234, 0.5);
+}
+.btn-finish {
+background: linear-gradient(135deg, #10b981, #059669) !important;
+box-shadow: 0 5px 20px rgba(16, 185, 129, 0.4) !important;
+}
+/* Правая колонка — таблица участников */
+.participants-card {
+background: rgba(255, 255, 255, 0.08);
+backdrop-filter: blur(20px);
+border: 1px solid rgba(255, 255, 255, 0.15);
+border-radius: 24px;
+padding: 25px;
+box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+height: fit-content;
+position: sticky;
+top: 20px;
+}
+.participants-title {
+font-size: 18px;
+font-weight: 700;
+margin-bottom: 5px;
+display: flex;
+align-items: center;
+gap: 10px;
+}
+.participants-subtitle {
+font-size: 13px;
+color: #94a3b8;
+margin-bottom: 20px;
+}
+.participant-item {
+background: rgba(255, 255, 255, 0.05);
+border: 1px solid rgba(255, 255, 255, 0.08);
+border-radius: 14px;
+padding: 14px 16px;
+margin-bottom: 10px;
+transition: all 0.3s;
+animation: slideIn 0.4s ease;
+}
+@keyframes slideIn {
+from { opacity: 0; transform: translateX(20px); }
+to { opacity: 1; transform: translateX(0); }
+}
+.participant-item.current {
+background: linear-gradient(135deg, rgba(102, 126, 234, 0.2), rgba(236, 72, 153, 0.15));
+border-color: rgba(102, 126, 234, 0.5);
+box-shadow: 0 5px 20px rgba(102, 126, 234, 0.2);
+}
+.participant-header {
+display: flex;
+justify-content: space-between;
+align-items: center;
+margin-bottom: 10px;
+}
+.participant-name {
+font-weight: 600;
+font-size: 15px;
+display: flex;
+align-items: center;
+gap: 8px;
+}
+.participant-badge {
+font-size: 11px;
+padding: 2px 8px;
+border-radius: 10px;
+background: linear-gradient(135deg, #667eea, #ec4899);
+font-weight: 600;
+}
+.participant-score {
+font-size: 14px;
+font-weight: 700;
+color: #10b981;
+}
+.participant-stats {
+display: flex;
+gap: 10px;
+flex-wrap: wrap;
+}
+.stat-chip {
+display: flex;
+align-items: center;
+gap: 5px;
+font-size: 12px;
+padding: 4px 10px;
+background: rgba(255, 255, 255, 0.08);
+border-radius: 8px;
+color: #cbd5e1;
+}
+.stat-chip.warning {
+background: rgba(239, 68, 68, 0.2);
+color: #fca5a5;
+border: 1px solid rgba(239, 68, 68, 0.3);
+}
+.stat-chip.warning .stat-value {
+color: #ef4444;
+font-weight: 700;
+}
+.no-participants {
+text-align: center;
+padding: 30px 15px;
+color: #64748b;
+font-size: 14px;
+}
+/* Предупреждение о скрытии */
+.hidden-alert {
+position: fixed;
+top: 20px;
+right: 20px;
+background: linear-gradient(135deg, #ef4444, #dc2626);
+color: white;
+padding: 15px 25px;
+border-radius: 14px;
+box-shadow: 0 10px 30px rgba(239, 68, 68, 0.5);
+display: none;
+align-items: center;
+gap: 12px;
+z-index: 1000;
+animation: shake 0.5s ease;
+font-weight: 600;
+}
+.hidden-alert.show { display: flex; }
+@keyframes shake {
+0%, 100% { transform: translateX(0); }
+25% { transform: translateX(-10px); }
+75% { transform: translateX(10px); }
+}
+/* ===== ЭКРАН 4: РЕЗУЛЬТАТЫ ===== */
+.results-container {
+max-width: 600px;
+margin: 40px auto;
+text-align: center;
+}
+.results-card {
+background: rgba(255, 255, 255, 0.08);
+backdrop-filter: blur(20px);
+border: 1px solid rgba(255, 255, 255, 0.15);
+border-radius: 24px;
+padding: 50px 40px;
+box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+}
+.result-icon {
+font-size: 80px;
+margin-bottom: 20px;
+animation: bounce 1s ease;
+}
+@keyframes bounce {
+0%, 100% { transform: translateY(0); }
+50% { transform: translateY(-20px); }
+}
+.result-score {
+font-size: 72px;
+font-weight: 800;
+background: linear-gradient(135deg, #667eea, #ec4899);
+-webkit-background-clip: text;
+-webkit-text-fill-color: transparent;
+background-clip: text;
+margin-bottom: 10px;
+}
+.result-text {
+font-size: 20px;
+color: #cbd5e1;
+margin-bottom: 30px;
+}
+.result-details {
+display: grid;
+grid-template-columns: 1fr 1fr;
+gap: 15px;
+margin-bottom: 30px;
+}
+.detail-box {
+background: rgba(255, 255, 255, 0.05);
+border: 1px solid rgba(255, 255, 255, 0.1);
+border-radius: 14px;
+padding: 20px;
+}
+.detail-label {
+font-size: 13px;
+color: #94a3b8;
+margin-bottom: 5px;
+}
+.detail-value {
+font-size: 24px;
+font-weight: 700;
+}
+.detail-value.danger { color: #ef4444; }
+.detail-value.success { color: #10b981; }
+/* Скроллбар */
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: rgba(255,255,255,0.05); }
+::-webkit-scrollbar-thumb {
+background: linear-gradient(135deg, #667eea, #764ba2);
+border-radius: 10px;
+}
+</style>
+</head>
+<body>
+
+<!-- Предупреждение о скрытии -->
+<div class="hidden-alert" id="hiddenAlert">
+<span style="font-size: 24px;">⚠️</span>
+<span>Вы переключили вкладку! Зафиксировано: <span id="alertCount">0</span></span>
+</div>
+
+<!-- ==================== ЭКРАН 1: QR-КОД ==================== -->
+<div id="screen1" class="screen active">
+<div class="qr-container">
+<div class="logo">⚡</div>
+<h1 class="title-main">Электростатика</h1>
+<p class="subtitle-main">Интерактивный тест • 10 задач</p>
+
+    <div class="qr-card">
+        <h2>📱 Отсканируйте QR-код</h2>
+        <p>Наведите камеру телефона для перехода к тесту</p>
+        <div id="qrcode"></div>
+        <p class="qr-hint">💡 Или откройте ссылку вручную на своём устройстве</p>
+    </div>
+    
+    <button class="btn-start" onclick="goToScreen(2)">НАЧАТЬ ТЕСТ →</button>
+</div>
+</div>
+
+<!-- ==================== ЭКРАН 2: ВВОД ИМЕНИ ==================== -->
+<div id="screen2" class="screen">
+<div class="name-container">
+<div class="name-card">
+<div style="font-size: 60px; margin-bottom: 15px;">👤</div>
+<h2>Представьтесь</h2>
+<p>Введите своё имя и фамилию перед началом теста</p>
+<input type="text" id="studentName" class="input-name" placeholder="Например: Иванов Иван" maxlength="40">
+<button class="btn-start" onclick="startQuiz()">ПРИСТУПИТЬ К ЗАДАНИЯМ →</button>
+</div>
+</div>
+</div>
+
+<!-- ==================== ЭКРАН 3: ТЕСТ С ТАБЛИЦЕЙ ==================== -->
+<div id="screen3" class="screen">
+<div class="quiz-layout">
+<!-- Шапка -->
+<div class="quiz-header">
+<div class="student-info">
+<div class="avatar" id="avatar">А</div>
+<div>
+<div class="student-name-display" id="displayName">Ученик</div>
+<div class="student-role">Выполняет тест</div>
+</div>
+</div>
+<div class="progress-info">
+<div class="progress-label">Вопрос <span id="qNum">1</span> из 10</div>
+<div class="progress-bar">
+<div class="progress-fill" id="progressFill" style="width: 10%"></div>
+</div>
+</div>
+</div>
+
+    <!-- Левая колонка: задание -->
+    <div class="question-card">
+        <div class="question-number" id="qBadge">ЗАДАНИЕ 1</div>
+        <div class="question-text" id="qText">Текст вопроса...</div>
+        <div class="options" id="qOptions"></div>
+        <div class="nav-buttons">
+            <button class="btn-nav btn-prev" onclick="prevQuestion()">← Назад</button>
+            <button class="btn-nav btn-next" id="nextBtn" onclick="nextQuestion()">Далее →</button>
+        </div>
+    </div>
+
+    <!-- Правая колонка: таблица участников -->
+    <div class="participants-card">
+        <div class="participants-title">👥 Участники</div>
+        <div class="participants-subtitle">Результаты в реальном времени</div>
+        <div id="participantsList">
+            <div class="no-participants">Пока нет завершивших тест</div>
+        </div>
+    </div>
+</div>
+</div>
+
+<!-- ==================== ЭКРАН 4: РЕЗУЛЬТАТЫ ==================== -->
+<div id="screen4" class="screen">
+<div class="results-container">
+<div class="results-card">
+<div class="result-icon" id="resultIcon">🏆</div>
+<div class="result-score" id="resultScore">0/10</div>
+<div class="result-text" id="resultText">Тест завершён!</div>
+<div class="result-details">
+<div class="detail-box">
+<div class="detail-label">Правильных ответов</div>
+<div class="detail-value success" id="correctCount">0</div>
+</div>
+<div class="detail-box">
+<div class="detail-label">⚠️ Скрытий страницы</div>
+<div class="detail-value danger" id="hiddenCountDisplay">0</div>
+</div>
+</div>
+<button class="btn-start" onclick="backToStart()">🏠 НА ГЛАВНУЮ</button>
+</div>
+</div>
+</div>
+
+<script>
+// ===== ДАННЫЕ ЗАДАЧ =====
+const questions = [
+{
+q: "Как изменится сила взаимодействия двух точечных зарядов, если расстояние между ними увеличить в 2 раза?",
+options: ["Увеличится в 2 раза", "Уменьшится в 2 раза", "Уменьшится в 4 раза", "Не изменится"],
+correct: 2
+},
+{
+q: "Два заряда +3 мКл и −2 мКл находятся на расстоянии 0,5 м друг от друга. Найдите силу их взаимодействия (k = 9·10⁹ Н·м²/Кл²).",
+options: ["0,216 Н", "0,108 Н", "0,432 Н", "2,16 Н"],
+correct: 0
+},
+{
+q: "Какой физический смысл имеет напряжённость электрического поля?",
+options: [
+"Это сила, действующая на заряд",
+"Сила, действующая на единичный положительный заряд",
+"Это энергия заряда",
+"Это разность потенциалов"
+],
+correct: 1
+},
+{
+q: "Заряд 4 мКл находится в электрическом поле с напряжённостью 500 В/м. Какая сила действует на заряд?",
+options: ["2 Н", "0,002 Н", "2000 Н", "0,5 Н"],
+correct: 1
+},
+{
+q: "Что происходит с потенциалом при движении вдоль силовой линии электрического поля?",
+options: ["Увеличивается", "Уменьшается", "Не изменяется", "Зависит от знака заряда"],
+correct: 1
+},
+{
+q: "Конденсатор ёмкостью 10 мкФ заряжен до напряжения 100 В. Какой заряд на обкладках?",
+options: ["0,001 Кл", "0,01 Кл", "1 Кл", "0,1 Кл"],
+correct: 0
+},
+{
+q: "Как изменится ёмкость плоского конденсатора, если расстояние между обкладками уменьшить в 3 раза?",
+options: ["Увеличится в 3 раза", "Уменьшится в 3 раза", "Не изменится", "Увеличится в 9 раз"],
+correct: 0
+},
+{
+q: "Два одинаковых металлических шара с зарядами +6 мКл и −2 мКл привели в соприкосновение. Какой заряд будет на каждом шаре?",
+options: ["+4 мКл", "+2 мКл", "+3 мКл", "0 мКл"],
+correct: 1
+},
+{
+q: "Какую работу совершит электрическое поле при перемещении заряда 2 мКл из точки с потенциалом 100 В в точку с потенциалом 50 В?",
+options: ["0,1 Дж", "0,2 Дж", "0,05 Дж", "0,15 Дж"],
+correct: 0
+},
+{
+q: "Три одинаковых заряда по 1 мКл расположены в вершинах равностороннего треугольника со стороной 0,3 м. Найдите силу, действующую на каждый заряд (k = 9·10⁹).",
+options: ["0,3 Н", "0,52 Н", "0,9 Н", "1,0 Н"],
+correct: 1
+}
+];
+
+// ===== СОСТОЯНИЕ =====
+let currentStudent = '';
+let currentQ = 0;
+let answers = new Array(10).fill(null);
+let hiddenCount = 0;
+let wasHidden = false;
+
+// ===== НАВИГАЦИЯ МЕЖДУ ЭКРАНАМИ =====
+function goToScreen(n) {
+document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+document.getElementById('screen' + n).classList.add('active');
+window.scrollTo(0, 0);
+}
+
+// ===== QR-КОД =====
+window.addEventListener('load', () => {
+try {
+new QRCode(document.getElementById("qrcode"), {
+text: window.location.href,
+width: 220,
+height: 220,
+colorDark: "#667eea",
+colorLight: "#ffffff",
+correctLevel: QRCode.CorrectLevel.H
+});
+} catch(e) { console.log('QR init error'); }
+});
+
+// ===== ОТСЛЕЖИВАНИЕ СКРЫТИЙ СТРАНИЦЫ =====
+document.addEventListener('visibilitychange', () => {
+if (document.getElementById('screen3').classList.contains('active')) {
+if (document.hidden) {
+wasHidden = true;
+} else if (wasHidden) {
+hiddenCount++;
+wasHidden = false;
+showHiddenAlert();
+updateParticipants();
+}
+}
+});
+
+window.addEventListener('blur', () => {
+if (document.getElementById('screen3').classList.contains('active')) {
+wasHidden = true;
+}
+});
+
+window.addEventListener('focus', () => {
+if (document.getElementById('screen3').classList.contains('active') && wasHidden) {
+hiddenCount++;
+wasHidden = false;
+showHiddenAlert();
+updateParticipants();
+}
+});
+
+function showHiddenAlert() {
+const alert = document.getElementById('hiddenAlert');
+document.getElementById('alertCount').textContent = hiddenCount;
+alert.classList.add('show');
+setTimeout(() => alert.classList.remove('show'), 3000);
+}
+
+// ===== СТАРТ ТЕСТА =====
+function startQuiz() {
+const name = document.getElementById('studentName').value.trim();
+if (!name) {
+alert('⚠️ Пожалуйста, введите ваше имя!');
+return;
+}
+currentStudent = name;
+currentQ = 0;
+answers = new Array(10).fill(null);
+hiddenCount = 0;
+wasHidden = false;
+
+document.getElementById('displayName').textContent = name;
+document.getElementById('avatar').textContent = name.charAt(0).toUpperCase();
+
+goToScreen(3);
+renderQuestion();
+updateParticipants();
+}
+
+// ===== ОТРИСОВКА ВОПРОСА =====
+function renderQuestion() {
+const q = questions[currentQ];
+document.getElementById('qBadge').textContent = `ЗАДАНИЕ ${currentQ + 1}`;
+document.getElementById('qText').textContent = q.q;
+document.getElementById('qNum').textContent = currentQ + 1;
+document.getElementById('progressFill').style.width = ((currentQ + 1) / 10 * 100) + '%';
+
+const letters = ['А', 'Б', 'В', 'Г'];
+const optionsHTML = q.options.map((opt, i) => {
+const selected = answers[currentQ] === i ? 'selected' : '';
+return `<div class="option ${selected}" onclick="selectAnswer(${i})">
+<div class="option-letter">${letters[i]}</div>
+<div>${opt}</div>
+</div>`;
+}).join('');
+document.getElementById('qOptions').innerHTML = optionsHTML;
+
+// Кнопка "Далее" / "Завершить"
+const nextBtn = document.getElementById('nextBtn');
+if (currentQ === 9) {
+nextBtn.textContent = '✓ Завершить тест';
+nextBtn.classList.remove('btn-next');
+nextBtn.classList.add('btn-next', 'btn-finish');
+} else {
+nextBtn.textContent = 'Далее →';
+nextBtn.classList.remove('btn-finish');
+}
+}
+
+function selectAnswer(i) {
+answers[currentQ] = i;
+renderQuestion();
+}
+
+function nextQuestion() {
+if (currentQ < 9) {
+currentQ++;
+renderQuestion();
+} else {
+finishQuiz();
+}
+}
+
+function prevQuestion() {
+if (currentQ > 0) {
+currentQ--;
+renderQuestion();
+}
+}
+
+// ===== ЗАВЕРШЕНИЕ ТЕСТА =====
+function finishQuiz() {
+let correct = 0;
+answers.forEach((a, i) => {
+if (a === questions[i].correct) correct++;
+});
+
+// Сохраняем результат
+const results = JSON.parse(localStorage.getItem('physicsResults') || '[]');
+results.push({
+name: currentStudent,
+score: correct,
+hidden: hiddenCount,
+date: new Date().toLocaleString('ru-RU'),
+timestamp: Date.now()
+});
+localStorage.setItem('physicsResults', JSON.stringify(results));
+
+// Показываем результат
+document.getElementById('resultScore').textContent = `${correct}/10`;
+document.getElementById('correctCount').textContent = correct;
+document.getElementById('hiddenCountDisplay').textContent = hiddenCount;
+
+let icon = '🏆', text = 'Отличный результат!';
+if (correct < 5) { icon = '📚'; text = 'Нужно повторить тему'; }
+else if (correct < 8) { icon = '👍'; text = 'Хороший результат!'; }
+
+document.getElementById('resultIcon').textContent = icon;
+document.getElementById('resultText').textContent = text;
+
+goToScreen(4);
+}
+
+// ===== ТАБЛИЦА УЧАСТНИКОВ =====
+function updateParticipants() {
+const results = JSON.parse(localStorage.getItem('physicsResults') || '[]');
+const list = document.getElementById('participantsList');
+
+if (results.length === 0) {
+list.innerHTML = '<div class="no-participants">Пока нет завершивших тест</div>';
+return;
+}
+
+// Сортируем по времени (новые сверху)
+const sorted = [...results].sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+
+list.innerHTML = sorted.map(r => {
+const isCurrent = r.name === currentStudent && document.getElementById('screen3').classList.contains('active');
+return `<div class="participant-item ${isCurrent ? 'current' : ''}">
+<div class="participant-header">
+<div class="participant-name">
+${isCurrent ? '<span class="participant-badge">ВЫ</span>' : ''}
+${r.name}
+</div>
+<div class="participant-score">${r.score}/10</div>
+</div>
+<div class="participant-stats">
+<div class="stat-chip ${r.hidden > 0 ? 'warning' : ''}">
+<span>⚠️</span>
+<span>Скрытий:</span>
+<span class="stat-value">${r.hidden}</span>
+</div>
+<div class="stat-chip">
+<span>📅</span>
+<span>${r.date ? r.date.split(',')[0] : ''}</span>
+</div>
+</div>
+</div>`;
+}).join('');
+}
+
+function backToStart() {
+document.getElementById('studentName').value = '';
+goToScreen(1);
+}
+
+// Обновляем таблицу при входе на экран
+document.getElementById('screen3').addEventListener('transitionend', updateParticipants);
+setInterval(() => {
+if (document.getElementById('screen3').classList.contains('active')) {
+updateParticipants();
+}
+}, 2000);
+</script>
+</body>
+</html>
+</file_write>
